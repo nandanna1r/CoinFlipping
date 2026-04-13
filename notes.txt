@@ -1,0 +1,146 @@
+notes on coinsimulator
+
+--- introduction --- 
+
+The Central Limit Theorem (CLT) states that the distribution of sample means approximates
+a normal distribution (a bell curve) as the sample size becomes larger, regardless of the 
+population's actual distribution shape, provided it has finite variance. 
+
+A single coin flip is binary, a Bernoulli distribution, where the only outcomes are 
+heads, denoted as 1, and tails, denoted as 0. Thus, if a small sample of coins, such as 5 or 10
+were modeled, the resulting plot of the distribution of heads flipped would be blocky and discrete.
+
+Rather than calculate the sample mean across a small sample, this simulation aims to calculate
+it instead through a much larger sample, in the thousands or more. By comparing the distribution of 
+sample means as the sample size increases, we can expect the plots to smooth, eventually becoming
+comparable to the normal distribution. 
+
+However, it is important to note that the CLT guarantees that the average proportion of heads 
+across thousands of 100-flip trials will be perfectly distributed around 0.5. It does not guarantee 
+that your next individual 100-flip trial will result in exactly 50 heads.The theorem holds here 
+strictly because coin flips are "independent and identically distributed." The 40th flip has no 
+memory of the 39th flip. If the variables influenced each other, the standard CLT would fail.
+
+The CLT relies on the sample size ($N$ flips per trial) getting larger to form the shape. 
+The number of trials (t = 10000) simply provides enough data points to paint a smooth, 
+high-resolution picture of that shape
+
+
+--- Functionality ---
+
+1) coinflip
+- coinflip takes numpy random choice between 0 and 1 in an array (heads vs tails)
+- heads is assigned to 1, tails assigned to 0
+- randomly choosing 1 --> flipping heads
+
+2) multipleFlips
+- flips calculates/calls coinflip for an "n" amount of flips
+- because of how values are assigned in coinflip,
+the number of heads rolled will be the sum of the array created by flips
+- thus, when heads_count is calculated/returned, it adds up all the 0's and 1's, 
+but naturally, the 0s (tails) do not contribute any value to the variable
+
+3) simFlips
+- the matrix variable is a 2d array, with each set of flips as columns and 
+the collection of all flips as rows. Ex. if t (trials) = 10000, and n (flips) = 10,
+the grid will be 10000 tall and 10 wide, a collection of 10000 sets of 10 flips
+
+--- Probablities ---
+
+4) empiricalprob
+- empirical probability is a probability calculated based on expirimental data
+- therefore, we calculate it here by taking successes: the number of arrays/trials
+in our 2D array that equal the desired number of heads and adding them up.
+- np.sum performs boolean indexing, where the values of the data are matched to the
+target value on the basis of the stored value rather than its location
+- then probability is calculated by taking the number of successes and dividing
+them by the total number of trials (len(results))
+
+5) theoreticalprob
+- theoretical probability is calculated based on the mathematical likelihood
+- here we count combinations as the number of ways that k items can be chosen from
+n items, without replacement
+- probability takes the combinations, and multiplies it by 0.5 to the power of n,
+such that each successive n is 0.5 times as likely
+- for those who know, this is based on the binomial distribution formula, where 
+combinations calculates n choose k, and multiplies it by the probability of occurance
+
+--- Visualization and the Central Limit Theorem ---
+
+6) plotResults
+plt.hist:
+- results is the array of the 10000 outcomes
+- bins creates the number of groups for the data. for this case we have designated the
+bins to be always greater than the range of results, such that it always fits on graph
+ex. if 10 flips, results can be 0 to 10 heads. range(10+2) = 12 gives 11 boxes
+cuts the end value, leaving 11 boxes that will always fit any possible outcomes
+- align='left' centers the bars over the tick marks.
+- rwidth=0.8 adds a little gap between the bars so it doesn't look solid
+- color and edgecolor just for visual quality
+
+plt.axvline:
+- draws a solid line, placed at the target heads value (in this case 5)
+- label given so that it shows in the legend
+
+plt.title, plt.xlabel, plt.ylabel:
+- text on top and axes, self explanatory
+
+plt.xticks
+- forces x axis to show numbers in range+1, otherwise would be ommited, and
+matplotlib would guess what interval to place ticks in.
+
+plt.grid
+- draws horizontal lines for ease of reading bar height. alpha = 0.5 makes lines 
+half transparent for further visibility
+
+plt.legend
+- the legend, based on "label="
+
+plt.show
+- show chart when finished rendering in a new window
+
+7) proveCLT
+- fig, axes: creates one window, which is subdivided into columns based on the
+number of graphs. axes is an array with these graphs, fig is the total window
+- for i...: loops through the list of sample sizes, and uses enumerate to track
+both index of list (the target graph), as well as the size (subdivision from earlier
+where figsize is given a range)
+- proportion is the ratio of heads to number of flips. this is necessary for CLT, as
+it compares the means across outcomes
+-ax.hist, where density = True moves y axis from count to probability density. done 
+in order to make curve match bars
+
+- mu: mu is the expected mean. with a fair coin we can expect half of all flips to be heads
+- sigma: standard error, deviation of sample mean compared to true population mean
+- x = np.linspace: creates 100 evenly spaced numbers, 4<x<4 standard deviations.
+this gives x coordinates
+- y = standard deviation of sample proportion represented in code, where p = 0.5
+- ax.plot: collects 100 X and Y coords, with the red line r- over the histogram
+
+- prove CLT should present 3 graphs in the same window, N = 5, 30, 100
+- 5 can be expected to be blocky, with the other two becoming smoother as 
+the sample size grows.
+
+--- CLI for User Inputs --- 
+
+8) user interface and testing
+- print blank line, with = signs as border, then introduction text, then blank line
+- try: error handling block --> tell python to watch for crashes based on Inputs
+- except ValueError --> if error, tells user to reload script to try again
+
+- if: if the target given is greater than the number of flips, then error,
+similarly, if target is less than 0, not possible, so error as well
+- else: a valid set of inputs has been given. calculate number of heads, the two
+probabilities, then print statements to display. now the plot function is called 
+on the calculated values.
+-- show clt: use the prove CLT and base sample sizes and print graphs on request
+
+--- Closing ---
+lowkey hard as hell for me to do, had to learn a lot of numpy particularities
+print statement particularities, try/except, exit, matplotlib, math module
+the statistics itself not too bad, but implementation was challenging.
+
+:.Xf --> floating point round for a string to X digit
+f string formatting was annoying to learn for me
+
+On to the next project :)
